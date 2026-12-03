@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#145da0"><title>HISOP — Balon savdo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#17202a;font-family:Arial,sans-serif}
+header{background:#145da0;color:white;padding:18px 16px;position:sticky;top:0;z-index:5}
+h1{font-size:24px;margin:0}.sub{font-size:13px;opacity:.9;margin-top:4px}
+main{max-width:620px;margin:auto;padding:13px}.nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+button{border:0;border-radius:12px;padding:15px 10px;font-size:16px;font-weight:bold;background:white;color:#17202a;box-shadow:0 2px 7px #0001}
+button:active{transform:scale(.98)}.blue{background:#1976d2;color:white}.green{background:#26834a;color:white}.orange{background:#df8500;color:white}.purple{background:#7356a5;color:white}.red{background:#c94444;color:white}
+.card{background:white;border-radius:14px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
+.page{display:none}.page.active{display:block}.back{margin-bottom:12px;background:#e5edf4;box-shadow:none}
+label{display:block;font-size:13px;font-weight:bold;margin:8px 0 3px}
+input,select{width:100%;padding:13px;border:1px solid #cbd4dd;border-radius:9px;font-size:16px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{font-size:22px;font-weight:bold;margin-top:5px}.muted{color:#667582;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #e4e9ed;vertical-align:top}th{background:#edf3f7}
+.scroll{overflow-x:auto}.pill{display:inline-block;padding:4px 7px;border-radius:7px;background:#fff1d9;font-size:12px}
+.item{padding:10px 0;border-bottom:1px solid #e7ebef}.item:last-child{border:0}.danger{color:#bd2929}.good{color:#187342}
+img.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px}
+</style></head>
+<body>
+<header><h1>📱 HISOP</h1><div class="sub">Balon savdo hisob-kitobi</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="card"><b>Asosiy menyu</b><div class="muted">Ombor, sotuv, nasiya va hisobot</div></div>
+ <div class="nav">
+  <button class="blue" onclick="show('stock')">📦<br>OMBOR</button>
+  <button class="green" onclick="show('sale')">💰<br>SOTUV</button>
+  <button class="orange" onclick="show('debts')">📒<br>NASIYA</button>
+  <button class="purple" onclick="show('archive')">🗂️<br>ARXIV</button>
+  <button onclick="show('expense')">💸<br>XARAJAT</button>
+  <button onclick="show('report')">📊<br>HISOBOT</button>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="muted">Ombordagi jami balon</div><div class="stat" id="homeQty">0 dona</div><div class="muted" style="margin-top:12px">Jami nasiya ($)</div><div class="stat danger" id="homeDebt">0 so‘m</div></div>
+</section>
+
+<section id="stock" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button>
+ <div class="card"><h2>📦 Omborga kirim</h2>
+ <label>Balon nomi / razmeri</label><input id="sname" placeholder="Masalan: 175/70 R13">
+ <div class="row"><div><label>Brend</label><input id="brand" placeholder="Brend"></div><div><label>Soni</label><input id="sqty" type="number" min="1" value="1"></div></div>
+ <div class="row"><div><label>Kelish narxi (dona, dollar $)</label><input id="cost" type="number" min="0"></div><div><label>Sotuv narxi (dona, dollar $)</label><input id="price" type="number" min="0"></div></div>
+ <button class="blue" style="width:100%;margin-top:8px" onclick="addStock()">➕ Omborga qo‘shish</button></div>
+ <div class="card"><h3>Ombor qoldig‘i</h3><div id="stockList"></div></div>
+</section>
+
+<section id="sale" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button>
+ <div class="card"><h2>💰 Sotuv</h2>
+ <label>Mijoz ismi</label><input id="buyer" placeholder="Mijoz">
+ <label>Mashina nomi / raqami</label><input id="vehicle" placeholder="Masalan: Lacetti, 50A123AA">
+ <label>Balon</label><select id="saleStock"></select>
+ <div class="row"><div><label>Soni</label><input id="saleQty" type="number" min="1" value="1"></div><div><label>Sotuv narxi (dona, dollar $)</label><input id="salePrice" type="number" min="0"></div></div>
+ <label>Balon rasmi (ixtiyoriy)</label><input id="photo" type="file" accept="image/*" capture="environment">
+ <div class="row"><div><label>To‘lov turi</label><select id="pay"><option>Naqd</option><option>Karta</option><option>Nasiya</option><option>Aralash</option></select></div><div><label>To‘langan summa ($)</label><input id="paid" type="number" min="0" value="0"></div></div>
+ <button class="green" style="width:100%;margin-top:8px" onclick="addSale()">✅ Sotuvni saqlash</button>
+ </div>
+ <div class="card"><h3>Oxirgi sotuvlar</h3><div id="salesList"></div></div>
+</section>
+
+<section id="debts" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button><div class="card"><h2>📒 Nasiya daftar</h2><div id="debtList"></div></div></section>
+<section id="archive" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button><div class="card"><h2>🗂️ Arxiv — barcha sotuvlar</h2><div id="archiveList"></div></div></section>
+<section id="expense" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button>
+ <div class="card"><h2>💸 Xarajat</h2><label>Xarajat nomi</label><input id="etype" placeholder="Masalan: yo‘l, yuk tashish"><label>Summa ($)</label><input id="eamount" type="number"><button class="red" style="width:100%" onclick="addExpense()">Xarajatni saqlash</button></div><div class="card" id="expenseList"></div>
+</section>
+<section id="report" class="page"><button class="back" onclick="show('home')">← Bosh menyu</button><div class="card"><h2>📊 Hisobot</h2><div id="reportData"></div></div>
+ <div class="card"><button onclick="exportData()" style="width:100%">⬇️ Ma’lumotlarni zaxira nusxaga olish</button><label style="margin-top:12px">Zaxira faylini tiklash</label><input type="file" id="restoreFile" accept="application/json" onchange="importData(event)"></div>
+</section>
+</main>
+<script>
+const KEY='hisop_balon_v2';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"stock":[],"sales":[],"expenses":[]}');
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=()=>new Date().toLocaleString('uz-UZ');
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');render()}
+function addStock(){
+ let name=sname.value.trim(),qty=+sqty.value,c=+cost.value,p=+price.value,b=brand.value.trim();
+ if(!name||qty<1||c<0||p<0)return alert('Razmer, soni va narxlarni to‘g‘ri kiriting.');
+ let x=db.stock.find(x=>x.name===name&&x.brand===b&&x.cost===c&&x.price===p);
+ if(x)x.qty+=qty;else db.stock.push({id:Date.now(),name,brand:b,qty,cost:c,price:p});
+ sname.value='';brand.value='';sqty.value=1;cost.value='';price.value='';save();alert('Omborga qo‘shildi.');
+}
+function deleteStock(id){let x=db.stock.find(x=>x.id===id);if(!x)return;if(!confirm('“'+x.name+'” balonini ombor ro‘yxatidan o‘chirasizmi?'))return;db.stock=db.stock.filter(x=>x.id!==id);save();}
+function addSale(){
+ let id=+saleStock.value,x=db.stock.find(x=>x.id===id),q=+saleQty.value,p=+salePrice.value,paidN=+paid.value;
+ if(!x||q<1||q>x.qty||p<0||paidN<0)return alert('Balon, soni yoki to‘lovni tekshiring. Ombordagi qoldiqdan ko‘p sotib bo‘lmaydi.');
+ let total=q*p;if(paidN>total)return alert('To‘langan summa jami narxdan oshmasin.');
+ let f=photo.files[0];
+ const finish=img=>{db.sales.push({id:Date.now(),date:date(),buyer:buyer.value.trim()||'Noma’lum',vehicle:vehicle.value.trim(),name:x.name,brand:x.brand,qty:q,cost:x.cost,price:p,total,paid:paidN,debt:total-paidN,photo:img||''});x.qty-=q;buyer.value='';vehicle.value='';saleQty.value=1;paid.value=0;photo.value='';save();alert('Sotuv saqlandi.');};
+ if(f){let rd=new FileReader();rd.onload=()=>finish(rd.result);rd.readAsDataURL(f)}else finish('');
+}
+function addExpense(){let t=etype.value.trim(),a=+eamount.value;if(!t||a<=0)return alert('Xarajat nomi va summasini kiriting.');db.expenses.push({t,a,date:date()});etype.value='';eamount.value='';save()}
+function payDebt(id){let x=db.sales.find(s=>s.id===id);if(!x||x.debt<=0)return;let v=prompt('Qancha pul to‘ladi? Qolgan qarz: '+money(x.debt));if(v===null)return;let n=+v;if(n<=0||n>x.debt)return alert('Summani tekshiring.');x.paid+=n;x.debt-=n;save()}
+function render(){
+ homeQty.textContent=db.stock.reduce((s,x)=>s+x.qty,0)+' dona';
+ homeDebt.textContent=money(db.sales.reduce((s,x)=>s+x.debt,0));
+ saleStock.innerHTML=db.stock.filter(x=>x.qty>0).map(x=>`<option value="${x.id}">${esc(x.name)} ${esc(x.brand)} — ${x.qty} dona</option>`).join('')||'<option value="">Ombor bo‘sh</option>';
+ let selected=db.stock.find(x=>x.id===+saleStock.value);if(selected&&(!salePrice.value||salePrice.value==='0'))salePrice.value=selected.price;
+ stockList.innerHTML=db.stock.length?db.stock.map(x=>`<div class="item"><b>${esc(x.name)}</b> ${esc(x.brand)}<br><span class="muted">Kelish: ${money(x.cost)} · Sotuv: ${money(x.price)}</span><br><b>${x.qty} dona</b><br><button class="red" style="margin-top:7px;padding:9px 12px" onclick="deleteStock(${x.id})">🗑️ O‘chirish</button></div>`).join(''):'Hozircha omborda balon yo‘q.';
+ let sales=db.sales.slice().reverse();
+ salesList.innerHTML=sales.slice(0,10).map(s=>saleCard(s)).join('')||'Sotuv yo‘q.';
+ archiveList.innerHTML=sales.map(s=>saleCard(s)).join('')||'Arxiv bo‘sh.';
+ let debts=db.sales.filter(s=>s.debt>0);
+ debtList.innerHTML=debts.length?debts.map(s=>`<div class="item"><b>${esc(s.buyer)}</b> — ${esc(s.vehicle)}<br>${esc(s.name)} × ${s.qty}<br><span class="danger"><b>Qarz: ${money(s.debt)}</b></span> <button class="green" onclick="payDebt(${s.id})">To‘lov kiritish</button></div>`).join(''):'Nasiya qarzi yo‘q.';
+ expenseList.innerHTML='<h3>Xarajatlar</h3>'+(db.expenses.slice().reverse().map(x=>`<div class="item">${esc(x.date)}<br>${esc(x.t)} — <b>${money(x.a)}</b></div>`).join('')||'Xarajat yo‘q.');
+ let total=db.sales.reduce((s,x)=>s+x.total,0),paidSum=db.sales.reduce((s,x)=>s+x.paid,0),debt=db.sales.reduce((s,x)=>s+x.debt,0),exp=db.expenses.reduce((s,x)=>s+x.a,0),profit=db.sales.reduce((s,x)=>s+(x.price-x.cost)*x.qty,0);
+ reportData.innerHTML=`<p>Jami sotuv: <b>${money(total)}</b></p><p>To‘langan: <b class="good">${money(paidSum)}</b></p><p>Nasiya: <b class="danger">${money(debt)}</b></p><p>Taxminiy yalpi foyda: <b>${money(profit)}</b></p><p>Xarajatlar: <b>${money(exp)}</b></p><p>Ombordagi balon: <b>${db.stock.reduce((s,x)=>s+x.qty,0)} dona</b></p>`;
+}
+function saleCard(s){return `<div class="item">${s.photo?`<img class="thumb" src="${s.photo}"><br>`:''}<b>${esc(s.buyer)}</b> · ${esc(s.date)}<br>${esc(s.name)} ${esc(s.brand)} ×${s.qty}<br>Mashina: ${esc(s.vehicle||'Kiritilmagan')}<br>Jami: <b>${money(s.total)}</b> · Qarz: <span class="${s.debt?'danger':'good'}">${money(s.debt)}</span></div>`}
+function exportData(){let b=new Blob([JSON.stringify(db)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hisop_zaxira.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.stock||!d.sales||!d.expenses)throw 0;if(!confirm('Hozirgi ma’lumotlar zaxira fayli bilan almashtiriladi. Davom etasizmi?'))return;db=d;save();alert('Ma’lumot tiklandi.')}catch{alert('Zaxira fayli noto‘g‘ri.')}};r.readAsText(f)}
+saleStock.addEventListener('change',()=>{let x=db.stock.find(x=>x.id===+saleStock.value);if(x)salePrice.value=x.price});
+render();
+</script></body></html>
